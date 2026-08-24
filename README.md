@@ -1,5 +1,9 @@
 # hello-mcp-dotnet
 
+[![ci](https://github.com/kuldeepcodes/hello-mcp-dotnet/actions/workflows/ci.yml/badge.svg)](https://github.com/kuldeepcodes/hello-mcp-dotnet/actions/workflows/ci.yml)
+[![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4)](https://dotnet.microsoft.com/download)
+[![licence: MIT](https://img.shields.io/badge/licence-MIT-green.svg)](LICENSE)
+
 A **hello-world [Model Context Protocol](https://modelcontextprotocol.io) server in .NET**, plus a
 console chat app that talks to it using a **small local LLM**.
 
