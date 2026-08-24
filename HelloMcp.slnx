@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/HelloMcp.Chat/HelloMcp.Chat.csproj" />
+    <Project Path="src/HelloMcp.Server/HelloMcp.Server.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/HelloMcp.Tests/HelloMcp.Tests.csproj" />
+  </Folder>
+</Solution>

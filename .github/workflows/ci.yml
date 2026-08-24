@@ -1,0 +1,78 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+
+jobs:
+  build:
+    name: build & test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props') }}
+          restore-keys: ${{ runner.os }}-nuget-
+
+      - name: Restore
+        run: dotnet restore
+
+      # Warnings are errors in this repo, so this step also enforces analyzer rules.
+      - name: Build
+        run: dotnet build --no-restore -c Release
+
+      # xunit.v3 test apps are self-executing under Microsoft.Testing.Platform, and
+      # running the app directly is the supported path on the .NET 10 SDK.
+      - name: Test
+        run: dotnet run --project tests/HelloMcp.Tests -c Release --no-build -- --output Detailed
+
+      - name: Verify the server starts and speaks MCP over stdio
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s\n' \
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"ci","version":"1.0.0"}}}' \
+            '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
+            | dotnet run --project src/HelloMcp.Server -c Release --no-build 2>/dev/null > handshake.txt || true
+          echo "--- server stdout ---"
+          cat handshake.txt
+          grep -q '"name":"hello-mcp-server"' handshake.txt
+          grep -q '"say_hello"' handshake.txt
+          # stdout must contain JSON-RPC only; any non-JSON line corrupts the stream.
+          while IFS= read -r line; do
+            [ -z "$line" ] && continue
+            echo "$line" | python3 -c 'import json,sys; json.loads(sys.stdin.read())'
+          done < handshake.txt
+
+      - name: Verify the chat app runs without a model
+        run: dotnet run --project src/HelloMcp.Chat -c Release --no-build -- --provider none --ask "hello CI"

@@ -1,0 +1,14 @@
+{
+  "servers": {
+    "hello-mcp": {
+      "type": "stdio",
+      "command": "dotnet",
+      "args": [
+        "run",
+        "--project",
+        "${workspaceFolder}/src/HelloMcp.Server",
+        "--no-build"
+      ]
+    }
+  }
+}

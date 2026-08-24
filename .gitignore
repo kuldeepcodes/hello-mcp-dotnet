@@ -1,0 +1,46 @@
+## .NET
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+artifacts/
+publish/
+*.user
+*.suo
+*.userprefs
+*.binlog
+project.lock.json
+project.fragment.lock.json
+
+## Test output
+TestResults/
+coverage*.json
+coverage*.xml
+coverage*.info
+*.coverage
+*.trx
+
+## IDE
+.vs/
+.vscode/*
+!.vscode/mcp.json
+!.vscode/extensions.json
+.idea/
+*.swp
+
+## OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+## Secrets — never commit a key
+*.env
+.env
+.env.local
+appsettings.Local.json
+appsettings.*.Local.json
+secrets.json

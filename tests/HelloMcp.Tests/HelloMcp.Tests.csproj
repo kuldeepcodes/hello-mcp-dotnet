@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- xunit.v3 runs as a real executable on Microsoft.Testing.Platform, which is the
+         only supported `dotnet test` path on the .NET 10 SDK. -->
+    <OutputType>Exe</OutputType>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>HelloMcp.Tests</RootNamespace>
+    <!-- Tests assert on behaviour; documentation comments would be noise here. -->
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="ModelContextProtocol" />
+    <PackageReference Include="Microsoft.Extensions.AI" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Safe now that neither app exposes its internals: the auto-generated
+         `Program` types stay invisible to this assembly, so they cannot collide.
+         The project reference also copies the server build output next to the
+         tests, which is how the integration fixture launches it. -->
+    <ProjectReference Include="..\..\src\HelloMcp.Server\HelloMcp.Server.csproj" />
+    <ProjectReference Include="..\..\src\HelloMcp.Chat\HelloMcp.Chat.csproj" />
+  </ItemGroup>
+
+</Project>

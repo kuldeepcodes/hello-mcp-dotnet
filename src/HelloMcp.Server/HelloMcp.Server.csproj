@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>hello-mcp-server</AssemblyName>
+    <RootNamespace>HelloMcp.Server</RootNamespace>
+    <Description>A production-shaped "hello world" Model Context Protocol server for .NET.</Description>
+    <!-- The MCP tool/prompt/resource attributes are discovered by reflection at startup. -->
+    <IsTrimmable>false</IsTrimmable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" />
+  </ItemGroup>
+
+
+</Project>
