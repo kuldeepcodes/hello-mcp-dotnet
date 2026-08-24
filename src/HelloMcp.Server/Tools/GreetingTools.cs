@@ -66,7 +66,8 @@ public sealed class GreetingTools
         }
 
         Log.ToolInvokedWithLanguage(_logger, "say_hello", code);
-        return $"{greeting}, {cleanName}! Welcome to the Model Context Protocol.";    }
+        return $"{greeting}, {cleanName}! Welcome to the Model Context Protocol.";
+    }
 
     [McpServerTool(Name = "echo", Title = "Echo a message", ReadOnly = true, OpenWorld = false)]
     [Description("Echoes a message back verbatim. Useful for verifying that the connection "
