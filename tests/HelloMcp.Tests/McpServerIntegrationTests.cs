@@ -113,6 +113,9 @@ public sealed class McpServerIntegrationTests : IClassFixture<McpServerFixture>
         Assert.Equal("+00:00", structured.GetProperty("utcOffset").GetString());
         Assert.True(DateTimeOffset.TryParse(
             structured.GetProperty("utc").GetString(), out _));
+
+        // The pre-rendered field the summariser is told to copy verbatim.
+        Assert.False(string.IsNullOrWhiteSpace(structured.GetProperty("human").GetString()));
     }
 
     [Fact]

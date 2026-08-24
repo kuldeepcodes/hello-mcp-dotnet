@@ -129,6 +129,18 @@ public sealed class ToolTests
     }
 
     [Fact]
+    public void GetServerTime_SuppliesHumanReadableLocalTime()
+    {
+        // This field exists so a small model never has to turn 15:00 into 3:00 PM itself,
+        // a conversion phi3 was observed getting wrong on every attempt.
+        var instant = new DateTimeOffset(2026, 3, 12, 9, 30, 0, TimeSpan.Zero);
+
+        var result = CreateUtilityTools(new FixedTimeProvider(instant)).GetServerTime("Asia/Kolkata");
+
+        Assert.Equal("Thursday, 12 March 2026 at 3:00 PM", result.Human);
+    }
+
+    [Fact]
     public void GetServerTime_RejectsUnknownZoneWithGuidance()
     {
         var ex = Assert.Throws<McpException>(

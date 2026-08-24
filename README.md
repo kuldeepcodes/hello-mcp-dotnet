@@ -7,12 +7,15 @@
 A **hello-world [Model Context Protocol](https://modelcontextprotocol.io) server in .NET**, plus a
 console chat app that talks to it using a **small local LLM**.
 
-It is deliberately small, but it is not a toy: it uses the official MCP C# SDK, is covered by 65
+It is deliberately small, but it is not a toy: it uses the official MCP C# SDK, is covered by 66
 automated tests including real protocol round-trips, builds with warnings-as-errors, and handles
 the things that actually break MCP servers in production.
 
 > New to MCP? **[docs/how-it-works.md](docs/how-it-works.md)** explains the server in plain
 > language — what a tool actually is, and the two details that bite everyone the first time.
+>
+> **Want to build it yourself?** **[GETTING-STARTED.md](GETTING-STARTED.md)** rebuilds this entire
+> project from an empty directory, one step at a time.
 
 ```
 $ dotnet run --project src/HelloMcp.Chat
@@ -260,6 +263,14 @@ client to own the process's stdin and stdout.
 | [ModelContextProtocol](https://github.com/modelcontextprotocol/csharp-sdk) 2.2.0 | Official MCP C# SDK |
 | [Microsoft.Extensions.AI](https://learn.microsoft.com/dotnet/ai/) 10.9.0 | `IChatClient` abstractions and the tool-calling loop |
 | [xunit.v3](https://xunit.net) 4.0.0 | Tests, on Microsoft.Testing.Platform |
+
+## The same project in other languages
+
+This is one of three parallel implementations, same tools, same behaviour, same lessons:
+
+- **hello-mcp-dotnet** — C# / .NET 10 *(you are here)*
+- **[hello-mcp-java](https://github.com/kuldeepcodes/hello-mcp-java)** — Java 17 / Spring Boot
+- **[hello-mcp-python](https://github.com/kuldeepcodes/hello-mcp-python)** — Python 3.14+
 
 ## Licence
 

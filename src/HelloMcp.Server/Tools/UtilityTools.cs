@@ -14,11 +14,21 @@ namespace HelloMcp.Server.Tools;
 /// <param name="Local">Current time in the requested zone, ISO 8601.</param>
 /// <param name="TimeZone">The resolved IANA or Windows time zone identifier.</param>
 /// <param name="UtcOffset">Offset from UTC, formatted as +HH:mm.</param>
+/// <param name="Human">
+/// The local time already written out for a person to read.
+/// <para>
+/// Small language models are unreliable at converting anything. Given only an ISO
+/// timestamp they routinely misreport the hour - phi3 read 15:34 and answered
+/// "2:32 PM" on every attempt. Handing the model a finished sentence to copy removes
+/// the opportunity to get it wrong.
+/// </para>
+/// </param>
 public sealed record ServerTime(
     [property: JsonPropertyName("utc")] string Utc,
     [property: JsonPropertyName("local")] string Local,
     [property: JsonPropertyName("timeZone")] string TimeZone,
-    [property: JsonPropertyName("utcOffset")] string UtcOffset);
+    [property: JsonPropertyName("utcOffset")] string UtcOffset,
+    [property: JsonPropertyName("human")] string Human);
 
 /// <summary>
 /// Small deterministic tools that make the chat demo meaningful: an LLM cannot
@@ -57,7 +67,8 @@ public sealed class UtilityTools
             Utc: utcNow.ToString("O", CultureInfo.InvariantCulture),
             Local: local.ToString("O", CultureInfo.InvariantCulture),
             TimeZone: zone.Id,
-            UtcOffset: FormatOffset(local.Offset));
+            UtcOffset: FormatOffset(local.Offset),
+            Human: local.ToString("dddd, d MMMM yyyy 'at' h:mm tt", CultureInfo.InvariantCulture));
     }
 
     [McpServerTool(Name = "add", Title = "Add two numbers", ReadOnly = true, OpenWorld = false)]
