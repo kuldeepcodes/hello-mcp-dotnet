@@ -11,6 +11,9 @@ It is deliberately small, but it is not a toy: it uses the official MCP C# SDK, 
 automated tests including real protocol round-trips, builds with warnings-as-errors, and handles
 the things that actually break MCP servers in production.
 
+> New to MCP? **[docs/how-it-works.md](docs/how-it-works.md)** explains the server in plain
+> language — what a tool actually is, and the two details that bite everyone the first time.
+
 ```
 $ dotnet run --project src/HelloMcp.Chat
 
