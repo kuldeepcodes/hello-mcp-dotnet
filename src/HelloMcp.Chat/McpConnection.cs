@@ -39,10 +39,15 @@ public static class McpConnection
     }
 
     /// <summary>
-    /// Works out how to launch the server: explicit configuration wins, otherwise
-    /// prefer a published executable sitting next to this app, and fall back to
-    /// <c>dotnet run</c> against the source tree during development.
+    /// Works out how to launch the server.
     /// </summary>
+    /// <remarks>
+    /// Order of preference: explicit configuration, then a published binary sitting next
+    /// to this app, then the server's build output for the <em>same configuration this app
+    /// was built in</em>, and only then <c>dotnet run</c>. That last detail matters: a bare
+    /// <c>dotnet run</c> defaults to Debug, so a Release-only build — which is what CI and
+    /// most deployments produce — would fail to find a server sitting right there.
+    /// </remarks>
     internal static (string Command, List<string> Arguments) ResolveServerCommand(ChatSettings settings)
     {
         if (settings.ServerArguments.Count > 0)
@@ -53,34 +58,68 @@ public static class McpConnection
         var baseDir = AppContext.BaseDirectory;
         var exeName = OperatingSystem.IsWindows() ? "hello-mcp-server.exe" : "hello-mcp-server";
 
+        // 1. Published side by side.
         var sideBySide = Path.Combine(baseDir, exeName);
         if (File.Exists(sideBySide))
         {
             return (sideBySide, []);
         }
 
-        var serverProject = FindServerProject(baseDir);
-        return serverProject is not null
-            ? ("dotnet", ["run", "--no-build", "--project", serverProject])
-            : (settings.ServerCommand, []);
+        var repoRoot = FindRepositoryRoot(baseDir);
+        if (repoRoot is null)
+        {
+            return (settings.ServerCommand, []);
+        }
+
+        var serverProject = Path.Combine(repoRoot, "src", "HelloMcp.Server", "HelloMcp.Server.csproj");
+        var serverBin = Path.Combine(repoRoot, "src", "HelloMcp.Server", "bin");
+        var configuration = CurrentConfiguration();
+        var framework = Path.GetFileName(baseDir.TrimEnd(Path.DirectorySeparatorChar));
+
+        // 2. Same configuration as this app, then the other one.
+        foreach (var candidateConfiguration in new[] { configuration, Other(configuration) })
+        {
+            var candidate = Path.Combine(serverBin, candidateConfiguration, framework, exeName);
+            if (File.Exists(candidate))
+            {
+                return (candidate, []);
+            }
+
+            var dll = Path.ChangeExtension(candidate, ".dll");
+            if (File.Exists(dll))
+            {
+                return ("dotnet", ["exec", dll]);
+            }
+        }
+
+        // 3. Last resort: build and run, pinned to this app's configuration.
+        return ("dotnet", ["run", "--project", serverProject, "-c", configuration]);
     }
 
+    /// <summary>The build configuration this assembly was compiled in.</summary>
+    private static string CurrentConfiguration() =>
+        Assembly.GetExecutingAssembly()
+                .GetCustomAttribute<AssemblyConfigurationAttribute>()?.Configuration
+            is { Length: > 0 } configuration
+            ? configuration
+            : "Debug";
+
+    private static string Other(string configuration) =>
+        configuration.Equals("Release", StringComparison.OrdinalIgnoreCase) ? "Debug" : "Release";
+
     /// <summary>
-    /// Walks up from the current assembly looking for the server project, so the chat app
-    /// works from a normal <c>dotnet run</c> without any configuration.
+    /// Walks up from the running assembly looking for the repository root, so the chat app
+    /// works from a plain <c>dotnet run</c> with no configuration at all.
     /// </summary>
-    private static string? FindServerProject(string startDirectory)
+    private static string? FindRepositoryRoot(string startDirectory)
     {
         var dir = new DirectoryInfo(startDirectory);
 
         for (var i = 0; i < 8 && dir is not null; i++, dir = dir.Parent)
         {
-            var candidate = Path.Combine(
-                dir.FullName, "src", "HelloMcp.Server", "HelloMcp.Server.csproj");
-
-            if (File.Exists(candidate))
+            if (File.Exists(Path.Combine(dir.FullName, "src", "HelloMcp.Server", "HelloMcp.Server.csproj")))
             {
-                return candidate;
+                return dir.FullName;
             }
         }
 
