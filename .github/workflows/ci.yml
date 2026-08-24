@@ -55,24 +55,8 @@ jobs:
       - name: Test
         run: dotnet run --project tests/HelloMcp.Tests -c Release --no-build -- --output Detailed
 
-      - name: Verify the server starts and speaks MCP over stdio
-        shell: bash
-        run: |
-          set -euo pipefail
-          printf '%s\n' \
-            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"ci","version":"1.0.0"}}}' \
-            '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
-            '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
-            | dotnet run --project src/HelloMcp.Server -c Release --no-build 2>/dev/null > handshake.txt || true
-          echo "--- server stdout ---"
-          cat handshake.txt
-          grep -q '"name":"hello-mcp-server"' handshake.txt
-          grep -q '"say_hello"' handshake.txt
-          # stdout must contain JSON-RPC only; any non-JSON line corrupts the stream.
-          while IFS= read -r line; do
-            [ -z "$line" ] && continue
-            echo "$line" | python3 -c 'import json,sys; json.loads(sys.stdin.read())'
-          done < handshake.txt
-
       - name: Verify the chat app runs without a model
         run: dotnet run --project src/HelloMcp.Chat -c Release --no-build -- --provider none --ask "hello CI"
+
+      - name: Verify the server's --help does not start a session
+        run: dotnet run --project src/HelloMcp.Server -c Release --no-build -- --help

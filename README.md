@@ -3,7 +3,7 @@
 A **hello-world [Model Context Protocol](https://modelcontextprotocol.io) server in .NET**, plus a
 console chat app that talks to it using a **small local LLM**.
 
-It is deliberately small, but it is not a toy: it uses the official MCP C# SDK, is covered by 64
+It is deliberately small, but it is not a toy: it uses the official MCP C# SDK, is covered by 65
 automated tests including real protocol round-trips, builds with warnings-as-errors, and handles
 the things that actually break MCP servers in production.
 
@@ -198,10 +198,11 @@ to configuration files.
 dotnet run --project tests/HelloMcp.Tests
 ```
 
-64 tests: tool behaviour against an injected clock, JSON salvage, and — most usefully —
+65 tests: tool behaviour against an injected clock, JSON salvage, and — most usefully —
 integration tests that spawn the real server as a child process and drive it through the real
 MCP client over stdio, covering the handshake, tool schemas, structured content, prompts,
-templated resources, and error handling.
+templated resources, and error handling. One test drives the server with raw JSON-RPC and
+asserts that stdout carries nothing but protocol messages.
 
 > `dotnet test` currently reports "Zero tests ran" on the .NET 10 SDK for this project layout.
 > xunit.v3 test apps are self-executing under Microsoft.Testing.Platform, so
